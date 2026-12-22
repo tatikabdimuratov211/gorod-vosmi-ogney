@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Город восьми огней</title>
+<meta name="claude:search" content="Браузерная приключенческая игра на русском: ночной город, который меняется каждую ночь, и двери в семь миров. Игрок ходит по улицам, восстанавливает сад на мёртвой планете, ищет вора в поезде, бегает курьером с порталом, держит лавку для монстров, спасается с тонущего острова, чинит маяк и проходит сон на двоих. Сборник мини-игр с общим сюжетом, иллюстрированный, в винных и коралловых тонах.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#2a0f1f;--ink:#ffeadd;--acc:#ff7a59;--sup:#8fe3cf;--deep:#1b0914;--disp:Unbounded,"Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3{font-family:var(--disp);line-height:1.1;margin:0;font-weight:700}
+p{margin:0}
+button{font:500 16px/1.2 "Golos Text",system-ui,sans-serif;min-height:44px;padding:9px 16px;border:0;border-radius:12px;background:var(--acc);color:#2a0f1f;cursor:pointer;touch-action:manipulation}
+button.q{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+button:not(:disabled):active{transform:translateY(2px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#hud{display:flex;align-items:center;gap:8px 14px;padding:8px 16px;background:var(--deep);flex-wrap:wrap}
+#where{font:700 15px/1.2 var(--disp);flex:1 1 170px}
+#lamps{display:flex;gap:5px}#lamps svg{width:19px;height:26px;display:block}
+#hud button{padding:6px 12px;background:#4b1f38;color:var(--ink)}
+#coins{font-weight:700;display:flex;gap:6px;align-items:center}#coins i{width:16px;height:16px;border-radius:50%;background:#ffc65c;box-shadow:inset -3px -3px 0 #d98b2b}
+#bSnd svg{width:24px;display:block}
+@media(max-width:600px){#where{flex:1 1 calc(100% - 90px)}#coins{order:1}#lamps{order:2;flex:none;margin-right:auto;gap:3px}#lamps svg{width:15px}#bCity,#bMap,#bSnd{order:3}#hud{gap:6px 7px;padding:8px 12px}#hud button{padding:6px 10px;font-size:15px}}
+#stage{flex:1;position:relative;min-height:0;overflow:auto;background:var(--w,#2a0f1f);color:var(--wi,#ffeadd)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+</style>
+<noscript><p style="padding:24px;font-size:19px">Здесь игра не запустится: это окно только показывает файл. Откройте игру в браузере Chrome или Safari.</p></noscript>
+<header id="hud"><div id="where">Город восьми огней</div><div id="lamps" role="img" aria-label="Собранные огни"></div><div id="coins"><i></i><span id="cn">0</span></div>
+<button id="bCity" hidden>В город</button><button id="bMap">Миры</button><button id="bSnd" aria-pressed="true" aria-label="Звук"></button></header>
+<main id="stage"></main>
+<style>
+#dlg{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#1b0914b8;z-index:9;overflow:auto}
+#dlg[hidden]{display:none}
+#box{background:#ffeadd;color:#2a0f1f;border-radius:20px;padding:24px;width:min(560px,100%);display:grid;gap:14px;box-shadow:0 10px 0 #1b0914;max-height:100%;overflow:auto}
+#box h2{font-size:24px}#box .row{display:flex;flex-wrap:wrap;gap:10px}
+#box button.q{color:#2a0f1f}
+#box ul{margin:0;padding-left:20px}#box ul li{margin:4px 0}
+.wl{display:grid;gap:8px}.wl button{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;text-align:left;background:#f6d3c2}.wl button svg{width:20px;height:27px}.wl>svg{width:100%;height:auto}.wl small{display:block;font-size:14px;font-weight:400;line-height:1.35}
+.wl b{font-size:14px}
+.pad{padding:18px 16px 28px;max-width:1160px;margin:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:680px){.cols{grid-template-columns:minmax(0,1fr)}}
+.panel{display:grid;gap:12px}
+.bar{height:16px;border-radius:9px;background:#0003;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--acc);transition:width .3s}
+.stat{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#ctl{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:space-between;gap:10px;padding:0 16px;pointer-events:none}
+#ctl button{pointer-events:auto;min-width:56px;min-height:52px;box-shadow:0 4px 0 #1b0914;user-select:none;-webkit-user-select:none}
+#ctl .k{background:#ffeadd}
+#title{position:absolute;inset:0;padding:clamp(20px,6vh,70px) max(16px,6vw);pointer-events:none;background:linear-gradient(#1b0914cc,#1b091400 75%)}
+#title h1{font-size:clamp(32px,6vw,52px);max-width:12em}#title p{margin:14px 0 18px;max-width:46ch;font-size:17px}
+#title button{pointer-events:auto}
+#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:var(--sup);color:#0c2f28;font-weight:700;border-radius:12px;padding:10px 18px;z-index:8;max-width:calc(100% - 32px);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+</style>
+<div id="toast" role="status"></div>
+<div id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dt"><div id="box"></div></div>
+<style>
+/* сад */
+.sky{position:relative;border-radius:18px;padding:14px;background:#7c3324}
+.gr{display:grid;gap:5px}
+.gr button{padding:0;min-height:0;aspect-ratio:1;border-radius:10px;overflow:hidden;position:relative}
+.gr svg{width:100%;height:100%;display:block}
+.gr .wet::after{content:"";position:absolute;right:6%;top:6%;width:18%;height:18%;border-radius:50% 0 50% 50%;background:#57c8f2}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tools button{display:flex;gap:10px;align-items:center;text-align:left;background:#ffe3c4;color:#3a1710;padding:6px 10px}
+.tools button svg{width:40px;height:40px;flex:none}.tools small{display:block;font-size:13px;font-weight:400}
+.tools button[aria-pressed=true]{background:#3a1710;color:#ffe3c4}
+/* поезд */
+.wagon{border-radius:22px 22px 8px 8px;background:#8e2f22;padding:14px;box-shadow:inset 0 -14px 0 #6b1f17,inset 0 6px 0 #b64a35}
+.wins{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.wins{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.wins button{padding:0 0 8px;background:#f2c14e;color:#32100c;overflow:hidden;font-size:14px;border-radius:14px 14px 8px 8px}
+.wins button svg{display:block;width:100%;margin-bottom:6px}
+.wins button[aria-pressed=true]{box-shadow:0 0 0 4px #fff3e0}
+.rail{position:relative;height:34px;margin:4px 0 16px}.rail::before{content:"";position:absolute;left:0;right:0;top:22px;height:5px;background:repeating-linear-gradient(90deg,#f2c14e 0 14px,#0000 14px 20px)}
+.rail svg{position:absolute;width:64px;top:0;transition:left .5s;margin-left:-32px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:7px 6px;text-align:left;border-bottom:1px solid #ffffff33}th{font-weight:700}
+.paper{background:#fff3e0;color:#32100c;border-radius:12px;padding:14px;display:grid;gap:10px}
+.scroll{overflow-x:auto}
+/* лавка */
+.counter{position:relative;border-radius:18px;background:#1c6b6e;padding:14px 14px 0;overflow:hidden}
+.counter .mon{display:block;width:min(270px,62%);margin:4px auto -6px}
+.counter::after{content:"";display:block;height:34px;margin:0 -14px;background:#c9713a;box-shadow:inset 0 8px 0 #e79a5b;position:relative}
+.say{background:#fff3e0;color:#10383b;border-radius:16px;padding:12px 16px;font-size:17px}
+.jars{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.jars button{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;text-align:left;background:#fff3e0;color:#10383b;padding:7px 9px;font-size:15px}.jars svg{width:34px}.jars small{display:block;font-size:13px;font-weight:400}
+.ax{display:grid;grid-template-columns:76px 1fr 76px;gap:8px;align-items:center;font-size:14px}.ax span:last-child{text-align:right}
+.ax div{height:14px;border-radius:8px;background:#0a3336;position:relative}.ax i{position:absolute;top:-4px;width:12px;height:22px;border-radius:6px;background:var(--acc);transition:left .25s;margin-left:-6px}.ax div::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff6}
+.slots{display:flex;gap:8px}.slots button{width:56px;height:56px;padding:6px;background:#0a3336;color:#fff}.slots svg{width:100%}
+/* остров */
+.isl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:600px}
+.isl button{padding:0;min-height:0;aspect-ratio:1;border-radius:8px;position:relative;transition:background .5s;overflow:visible}
+.isl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.isl .near{box-shadow:0 0 0 3px #fff}.isl button:disabled{opacity:1}
+/* щиток и сон */
+.pz{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:440px;background:#0a171e;padding:10px;border-radius:16px}
+.pz button{padding:0;min-height:0;aspect-ratio:1;background:#24414f;border-radius:8px}.pz svg{width:100%;height:100%;display:block;transition:transform .15s}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}
+.dr{border-radius:18px;padding:14px;display:grid;gap:10px}
+.dr .g{display:grid;gap:3px}.dr .g button,.dr .g span{aspect-ratio:1;min-height:0;padding:0;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:14px}
+.dr .g button svg{width:100%;height:100%}
+input{font:500 16px "Golos Text",sans-serif;min-height:44px;border-radius:12px;border:2px solid currentColor;padding:8px 12px;background:#fff;color:#2a0f1f;width:120px}
+</style>
+<script src="core.js"></script><script src="city.js"></script><script src="worlds1.js"></script><script src="worlds2.js"></script>
+</body></html>
