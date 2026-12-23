@@ -26,7 +26,7 @@ let cur=null,curId='';
 const keys=new Set();
 function go(id){if(cur?.stop)cur.stop();stopLoop();keys.clear();cur=null;curId=id;const st=$('#stage');st.innerHTML='';st.scrollTop=0;st.className='';document.body.classList.remove('quiet');st.style.setProperty('--w',W[id].bg||'#2a0f1f');st.style.setProperty('--wi',W[id].ink||'#ffeadd');
  $('#where').textContent=W[id].name;wipe(id);music(id);$('#bCity').hidden=id==='city';hud();cur=W[id].start(st)||{};if(id!=='city'||!S.cut&&!S.fly&&S.begun)arrive(id);}
-function enter(id,how){dlg(W[id].name,`<p>${W[id].intro}</p><ul>${W[id].rules.map(r=>`<li>${r}</li>`).join('')}</ul>`,[['Войти',()=>how?how():go(id)],['Не сейчас']])}
+function enter(id,how){dlg(W[id].name,`<p class="hand">${MARKS[id]||''}</p><p>${W[id].intro}</p><ul>${W[id].rules.map(r=>`<li>${r}</li>`).join('')}</ul>`,[['Войти',()=>how?how():go(id)],['Не сейчас']])}
 function newNight(){S.night++;save()}
 function lose(id,text){sfx.bad();dlg('Не вышло',`<p>${text}</p>`,[['Ещё раз',()=>go(id)],['В город',()=>{newNight();go('city')}]])}
 const svg=(w,h,s,c='')=>`<svg viewBox="0 0 ${w} ${h}" ${c} aria-hidden="true">${s}</svg>`;

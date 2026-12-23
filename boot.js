@@ -1,6 +1,6 @@
 /* ===== Запуск ===== */
 W.city.line='Узнай Фонарщика три ночи';
-function reset(){Object.assign(S,{night:1,seed:Math.floor(Math.random()*1e6),coins:0,lights:{},found:0,guess:0,up:{},fruit:0,begun:false,ended:false,pz:null,best:{},fit:0,fly:'',cut:0,v3:0,choice:0,sp:null,q:null,seen:0,chests:0,ph:{},code:0,ans:[],pn:0,pc:0});save();go('city')}
+function reset(){Object.assign(S,{night:1,seed:Math.floor(Math.random()*1e6),coins:0,lights:{},found:0,guess:0,up:{},fruit:0,begun:false,ended:false,pz:null,best:{},fit:0,fly:'',cut:0,v3:0,choice:0,sp:null,q:null,seen:0,chests:0,ph:{},code:0,ans:[],pn:0,pc:0,box:0,fr:0});save();go('city')}
 const RU={ф:'a',в:'d',ц:'w',ы:'s'},key=e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;return RU[k]||k};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'&&dlgOpen&&$('#dt')?.textContent==='Восемь миров')return closeDlg();if(dlgOpen||e.ctrlKey||e.metaKey||e.altKey)return;const k=key(e);
  if(k.startsWith('Arrow')||k===' '){if(!(k===' '&&e.target.tagName==='BUTTON'&&curId!=='courier'))e.preventDefault()}
@@ -11,7 +11,7 @@ const leave=f=>{if(curId==='city'||dlgOpen)return f();dlg('Уйти отсюда
 $('#bCity').onclick=()=>leave(()=>{newNight();go('city')});
 $('#bSnd').onclick=()=>{S.sound=!S.sound;hud()};
 $('#bMap').onclick=()=>{if(dlgOpen||!cur||shooting)return;dlg('Восемь миров',ORDER.map(i=>`<button data-go="${i}">${lampSvg(COL[i],S.lights[i])}<span>${W[i].name}<small>${W[i].line}</small></span><b>${S.lights[i]?st3(S.best[i]||1):''}</b></button>`).join(''),[['Закрыть']]);
- $$('[data-go]').forEach(b=>b.onclick=()=>{closeDlg();S.begun=true;const i=b.dataset.go;if(i==='city'){if(curId!=='city'||$('#title'))go('city');dlg(W.city.name,`<ul>${W.city.rules.map(x=>`<li>${x}</li>`).join('')}</ul>`)}else{if(curId==='city'&&$('#title'))go('city');enter(i)}})};
+ $$('[data-go]').forEach(b=>b.onclick=()=>{closeDlg();S.begun=true;const i=b.dataset.go;if(i==='city'){if(curId!=='city'||$('#title'))go('city');dlg(W.city.name,`<ul>${W.city.rules.map(x=>`<li>${x}</li>`).join('')}</ul>`)}else{if(i==='island'&&!isleOpen())return dlg('Причал',`<p class="hand">${MARKS.island}</p><p>Эту отметку дедушка обвёл дважды: сюда последним. Сначала зажги остальные семь огней.</p>`,[['Хорошо']]);if(curId==='city'&&$('#title'))go('city');enter(i)}})};
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.game={S,W,go,get cur(){return cur},tick:(n,dt=.04)=>{for(let i=0;i<n;i++)tick3(dt,false)},draw:()=>tick3(0),get V(){return V}};
 hud();
