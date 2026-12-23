@@ -19,7 +19,7 @@ const sfx={ok:()=>{beep(520);setTimeout(()=>beep(780,.18),90)},bad:()=>beep(180,
 let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,2800)};
 let dlgOpen=false,backFocus;
 function dlg(title,html,btns=[['Понятно']]){dlgOpen=true;keys.clear();const b=$('#box');b.innerHTML=`<h2 id="dt"></h2><div class="wl">${html}</div><div class="row"></div>`;$('#dt').textContent=title;
- btns.forEach(([t,f,q],i)=>{const e=document.createElement('button');e.textContent=t;if(q||i)e.className='q';e.onclick=()=>{closeDlg();f&&f()};$('.row',b).append(e)});$('#dlg').hidden=false;b.scrollTop=0;$('.row button',b)?.focus()}
+ btns.forEach(([t,f,q],i)=>{const e=document.createElement('button');e.textContent=t;if(q||i)e.className='q';e.onclick=()=>{closeDlg();f&&f()};$('.row',b).append(e)});$('#dlg').hidden=false;b.scrollTop=0;$('.row button',b)?.focus({preventScroll:true})}
 function closeDlg(){dlgOpen=false;$('#dlg').hidden=true}
 /* мир: start(stage) возвращает {stop,key} */
 let cur=null,curId='';

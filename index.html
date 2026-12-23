@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8">
 <title>Город восьми огней</title>
 <meta name="claude:search" content="Трёхмерная браузерная игра на русском: город, который меняется каждую ночь, с видом от третьего лица и дверями в семь миров, тайной погасшего маяка и Тенью, которая преследует игрока. Игрок растит сад на мёртвой планете, ищет вора в поезде, бегает курьером с порталом, держит лавку для монстров, спасается с тонущего острова, ведёт корабли лучом маяка и проходит сон на двоих. 3D-сборник мини-игр с общим сюжетом, низкополигональная графика.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="Город восьми огней"><meta property="og:description" content="Кто погасил маяк? Постучи в дверь и узнай. Бесплатная 3D-игра прямо в браузере телефона."><meta property="og:type" content="website"><meta property="og:url" content="https://tatikabdimuratov211.github.io/gorod-vosmi-ogney/"><meta property="og:image" content="https://tatikabdimuratov211.github.io/gorod-vosmi-ogney/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="Город огней"><meta name="theme-color" content="#1b0914"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark;--bg:#2a0f1f;--ink:#ffeadd;--acc:#ff7a59;--sup:#8fe3cf;--deep:#1b0914;--disp:Unbounded,"Arial Black",sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -56,12 +56,13 @@ button:not(:disabled):active{transform:translateY(2px)}
 <div id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dt"><div id="box"></div></div>
 <style>
 /* 3D */
-.v3{position:absolute;inset:0;overflow:hidden}.v3 canvas{touch-action:none}.v3 canvas:not(.mini){position:absolute;inset:0;width:100%;height:100%}
+.v3{position:absolute;inset:0;overflow:hidden}.v3 canvas{touch-action:none}.v3>canvas{position:absolute;inset:0;width:100%;height:100%}
 #stage.sp{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);overflow:hidden}
 #stage.sp .v3{position:relative}.side{overflow-y:auto;padding:16px;display:grid;gap:12px;align-content:start;background:var(--w);-webkit-overflow-scrolling:touch}.side h2{font-size:20px}.side h3{font-size:16px}
 @media(max-width:760px){#stage.sp{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.side{max-height:44vh;padding:10px 12px 14px;gap:9px}.side p{font-size:15px;line-height:1.4}.side.tall{max-height:58vh;gap:7px}.tall .slots button{height:44px;width:44px}.tall .axs{gap:3px}.tall .say{padding:8px 12px;font-size:15px}}
 .tag{position:absolute;left:12px;top:12px;background:#1b0914c4;color:#ffeadd;border-radius:12px;padding:8px 13px;font-size:14px;line-height:1.45;pointer-events:none;max-width:62%}.tag b{font-size:16px}
-#stage .mini{position:absolute;inset:auto;right:12px;top:12px;width:124px;height:124px;pointer-events:none}
+#stage .mini{position:absolute;right:12px;top:12px;width:124px;height:auto;padding:0;background:#1b0914c4;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px #ffeadd55;color:#ffeadd}#stage .mini canvas{display:block;width:124px;height:96px;object-fit:cover}.mini span{display:block;font-size:14px;padding:5px 0 7px;background:#4b1f38}
+.cmap{display:block;width:100%;height:auto}.cmap .sn{font:italic 700 15px Georgia,serif;fill:#5a3420;paint-order:stroke;stroke:#ecd3a4;stroke-width:4px}.cmap [data-w]{cursor:pointer}.mp{font-size:15px}.pls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.wl .pls button{display:flex;gap:7px;align-items:center;padding:4px 7px 4px 6px;font-size:14px;line-height:1.15;background:#f6d3c2}.pls b{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;flex:none}
 .ttl>.tag,.ttl>.mini,.ttl>.act,.ttl>.joy{display:none}
 .joy{position:absolute;left:74px;top:calc(100% - 78px);width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;background:#ffeadd26;box-shadow:inset 0 0 0 2px #ffeadd66;pointer-events:none;opacity:.65}.joy.on{opacity:1}.joy i{position:absolute;left:30px;top:30px;width:44px;height:44px;border-radius:50%;background:#ffeadd}
 .act{position:absolute;right:16px;bottom:26px;min-height:58px;padding:0 24px;font-size:18px;box-shadow:0 5px 0 #1b0914}
@@ -87,5 +88,5 @@ body:has(#title.gate) #hud{display:none}
 input{font:500 16px "Golos Text",sans-serif;min-height:44px;border-radius:12px;border:2px solid currentColor;padding:8px 12px;background:#fff;color:#2a0f1f;width:120px}
 .load{position:absolute;inset:0;display:grid;place-items:center;font:700 20px var(--disp)}
 </style>
-<script src="core.js?v=3d3"></script><script src="data.js?v=3d3"></script><script src="plus.js?v=3d3"></script><script src="g3.js?v=3d3"></script><script src="city.js?v=3d3"></script><script src="worlds1.js?v=3d3"></script><script src="worlds2.js?v=3d3"></script><script src="boot.js?v=3d3"></script>
+<script src="core.js?v=4"></script><script src="data.js?v=4"></script><script src="plus.js?v=4"></script><script src="real.js?v=4"></script><script src="g3.js?v=4"></script><script src="city.js?v=4"></script><script src="worlds1.js?v=4"></script><script src="worlds2.js?v=4"></script><script src="boot.js?v=4"></script>
 </body></html>
