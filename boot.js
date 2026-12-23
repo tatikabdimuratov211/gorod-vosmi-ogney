@@ -20,3 +20,5 @@ const LIB=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','
 const fail=t=>{$('#stage').innerHTML=`<div class="pad"><h2>${t[0]}</h2><p>${t[1]}</p><button onclick="location.reload()">Попробовать снова</button></div>`};
 (function lib(i){if(window.THREE)return boot();if(i>=LIB.length)return fail(['Не загрузилось','Не удалось скачать 3D-движок. Проверь интернет.']);const s=document.createElement('script');let ok=false;const nx=()=>{if(!ok){ok=true;lib(i+1)}};s.src=LIB[i];s.onload=()=>{if(!ok){ok=true;window.THREE?boot():lib(i+1)}};s.onerror=nx;setTimeout(nx,15000);document.head.append(s)})(0);
 let booted=false;function boot(){if(booted)return;booted=true;try{go('city')}catch(e){console.error(e);fail(['3D не запустилось','Этот браузер не смог включить трёхмерную графику. Обнови браузер или открой игру в Chrome или Safari.'])}}
+/* шрифты грузятся после игры и не задерживают её */
+{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;700&display=swap';document.head.append(l)}
