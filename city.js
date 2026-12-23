@@ -1,85 +1,69 @@
 /* ===== 1. Город после заката ===== */
-const NIGHTS=[
- {n:'Ночь тёплых крыш',sky:['#2a0f2c','#b83a45','#ff9a5f'],far:'#7a2741',b:['#4a1a35','#5e2036','#3a1631'],g:'#1f0b18',lit:'#ffd27a'},
- {n:'Ночь стеклянных рыб',sky:['#04252f','#0e6168','#f3a98c'],far:'#12525a',b:['#0c3b45','#13505a','#0a303c'],g:'#051e26',lit:'#ffe3a0'},
- {n:'Ночь жёлтого тумана',sky:['#33210f','#a3621f','#f5cf6e'],far:'#7d4a1c',b:['#4d2b14','#643817','#3b2010'],g:'#21120a',lit:'#fff0b0'},
- {n:'Ночь розового снега',sky:['#1b2450','#7a4b8c','#f5a3b5'],far:'#544077',b:['#2b2f5e','#3d3a70','#23264f'],g:'#14173a',lit:'#ffe9b8'},
- {n:'Ночь красной луны',sky:['#160609','#6d1420','#e2472f'],far:'#4d0f1a',b:['#2b0a11','#3d0e17','#22070d'],g:'#120406',lit:'#ffb45c'}];
-const STREETS=['улица Забытых зонтов','Лестничный переулок','Кошачья набережная','проспект Обратного времени','улица Тихих часов','Чернильный бульвар','улица Второй луны','Пуговичный проезд','Сырная площадь','улица Непришедших писем'];
-const NAMES=['Аврелий','Тося','господин Крюк','Мирра','Филимон','тётушка Ночка','Болеслав','Зина','Огюст','Капа','Ерёма','мадам Шпиль'];
-const HEADS=['cat','lamp','fish','clock','cup','moon','man'];
-const LINES=['Вчера эта улица шла в другую сторону. Я проснулся на чердаке, а чердак оказался подвалом.','Не запоминайте дорогу. Дорога всё равно забудет вас.','Говорят, маяк погас, и с тех пор город не знает, каким ему быть утром.','Мой дом сегодня пахнет чужим супом. Значит, это не мой дом.','Я был пекарем до полуночи. Теперь я, кажется, нотариус.','Если в поезде пропажа, начните с места преступления: следы не умеют врать.','На сухой планете сначала сажайте мох. Всё остальное растёт на его плечах.','Остров тонет с краёв. Собирайте то, что лежит низко, пока оно не под водой.','Дракону не носят сладкого, если он просил горького. Слушайте, что говорит клиент.','Во сне верьте не глазам, а другу. Его глазам.','Портал не спасает от стены, если шагнуть в неё с другой стороны.','Фонарщик ходит среди нас в чужом лице. Но свет помнит его и проходит насквозь.','Кораблю мало мелькнувшего луча. Держите его в свете, пока он не повернёт.'];
-W.city={name:'Город после заката',bg:'#2a0f1f',intro:'Каждую ночь улицы, дома и жители становятся другими.',rules:['Ходи по двум улицам, заходи в светящиеся двери, говори с жителями.','Найди Фонарщика: он меняет лицо, но никогда не отбрасывает тень. Узнай его три ночи.','Чтобы наступила новая ночь, переночуй в гостинице или побывай в другом мире.'],
-start(st){
- const r=rngOf(S.seed+S.night*7919), N=NIGHTS[(S.night-1+S.seed)%5], roof=pick(['spire','dome','flat','book','shroom'],r), weather=pick(['fire','snow','rain','leaf','up'],r);
- const names=shuf(STREETS,r), doors=shuf(ORDER.slice(1),r), sets=[[...doors.slice(0,4),'inn'],[...doors.slice(4),'kiosk']];
- const lines=shuf(LINES,r), nm=shuf(NAMES,r), thief=ri(0,6,r);let li=0;
- const streets=sets.map((ds,si)=>{const slots=shuf([...ds,null,null],r);slots.splice(ri(1,4,r),0,'arch');let x=60;const bs=slots.map(d=>{const w=ri(165,225,r),b={x,w,h:ri(190,320,r),c:pick(N.b,r),d,s:ri(0,99,r)};if(d==='arch')b.h=230;x+=w+ri(6,26,r);return b});
-  const ps=[];const cnt=si?3:4;for(let i=0;i<cnt;i++){ps.push({x:140+(x-280)*(i+.2+r()*.6)/cnt,h:pick(HEADS,r),c:pick(['#e8a33d','#d65a7c','#3fa3a0','#8f6bd1','#c8d0d8','#6f9a45'],r),n:nm[li],l:lines[li],lamp:li===thief,p:r()*6});li++}
-  return{bs,ps,len:x+60,name:names[si]}});
- let si=0,px=S.cx&&S.cn===S.night?S.cx:140,dir=1,ph=0,cam=0,target=null,act=null,near=null;
- const pt=[...Array(46)].map(()=>[Math.random(),Math.random(),.4+Math.random()]);
- const ctl=lampBtns([[['◀',()=>{keys.add('ArrowLeft');target=null},()=>keys.delete('ArrowLeft')],['▶',()=>{keys.add('ArrowRight');target=null},()=>keys.delete('ArrowRight')]],[]]);
- const bAct=document.createElement('button');bAct.id='act';bAct.hidden=true;bAct.onclick=()=>use(near);ctl.lastChild.append(bAct);
- loop(st,step,draw);st.append(ctl);
- if(!S.begun){ctl.style.display='none';const t=document.createElement('div');t.id='title';t.innerHTML='<h1>Город восьми огней</h1><p>Старый маяк погас, и город теперь забывает себя каждую ночь. Ты курьер с порталом. За дверями города спрятаны восемь огней: собери их и верни городу утро.</p><button id="bGo">Начать первую ночь</button>';st.append(t);$('#bGo').onclick=()=>{S.begun=true;save();t.remove();ctl.style.display='';sfx.ok();dlg('Город после заката',`<ul>${W.city.rules.map(x=>`<li>${x}</li>`).join('')}</ul><p>Управление: стрелки или касание улицы, действие на E или кнопкой. Любой мир можно открыть и через «Миры».</p>`,[['Пойти на улицу']])}}
- else if(nLights()===8&&!S.ended)setTimeout(finale,300);
- const label=o=>o.t==='p'?'Поговорить':o.d==='arch'?'На другую улицу':o.d==='inn'?'Гостиница':o.d==='kiosk'?'Киоск':'Войти';
- function list(){const s=streets[si];return[...s.bs.filter(b=>b.d).map(b=>({t:'d',d:b.d,x:b.x+b.w/2})),...s.ps.map(p=>({t:'p',p,x:p.x}))]}
- function use(o){if(!o||dlgOpen)return;target=null;act=null;S.cx=px;S.cn=S.night;sfx.tap();
-  if(o.t==='p')return talk(o.p);
-  if(o.d==='arch'){si=1-si;px=streets[si].bs.find(b=>b.d==='arch');px=px.x+px.w/2;cam=px-VW/2;toast(streets[si].name[0].toUpperCase()+streets[si].name.slice(1));return}
-  if(o.d==='inn')return dlg('Гостиница «До завтра»','<p>Ключи здесь выдают без номера: к утру комната всё равно станет другой. Лечь спать и проснуться в новом городе?</p>',[['Переночевать',()=>{newNight();go('city');toast('Ночь '+S.night+'. Город изменился')}],['Остаться']]);
-  if(o.d==='kiosk')return kiosk();enter(o.d)}
+const joy=()=>{const j=document.createElement('div');j.className='joy';j.innerHTML='<i></i>';return j};
+function start_city(st){
+ const r=rngOf(S.seed+S.night*7919),N=S.ended?{n:'Утро, которое осталось',sky:['#4f9bd6','#f7c59a','#ffe9c9'],far:'#c98f7c',b:['#e8b48c','#d98a72','#f0d0a4'],g:'#a9796a',lit:'#fff6d8'}:NIGHTS[(S.night-1+S.seed)%5];
+ const roof=pick(['spire','dome','flat','book','shroom'],r),weather=pick(['fire','snow','rain','leaf','up'],r),quirk=pick(['no','twist','float','lean','no'],r),day=S.ended;
+ open3(st,{sky:N.sky,fog:[N.sky[2],day?60:34,day?190:125],fov:58,hs:day?'#ffffff':'#ffe6dc',hg:day?N.g:N.far,hi:day?.75:1.02,sc:day?'#fff2d0':'#ffe3cf',si:day?.7:.62,sd:[-16,26,17],sr:24});V.scene.fog.color.lerp(new THREE.Color(N.sky[1]),.55);
+ const PT=19,X0=1.5*PT,Z0=PT,BX=X0+12.5,BZ=Z0+12.5;if(!day)stars(260);
+ /* земля */
+ const cob=tex(256,256,(g)=>{g.fillStyle=N.g;g.fillRect(0,0,256,256);for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=['#ffffff12','#ffffff1f','#00000022','#ffffff18'][(x*7+y*5+x*y)%4];g.beginPath();g.ellipse(x*32+(y%2)*16+4,y*32+16,14,13,0,0,7);g.fill()}});cob.wrapS=cob.wrapT=THREE.RepeatWrapping;cob.repeat.set(70,70);
+ const gm=new THREE.MeshPhongMaterial({map:cob,color:'#ffffff',shininess:0});V.own.push(gm);const gr=put(gg('p',()=>new THREE.PlaneGeometry(1,1)),gm,0,0,0,null,320,320,1);gr.rotation.x=-Math.PI/2;gr.castShadow=false;
+ const facade=[0,1,2].map(k=>{const f=lit=>tex(512,512,g=>{g.fillStyle=lit?'#000':N.b[k];g.fillRect(0,0,512,512);if(!lit){g.fillStyle='#00000018';for(let y=0;y<512;y+=20)g.fillRect(0,y,512,3)}for(let y=0;y<7;y++)for(let x=0;x<8;x++){const on=(x*3+y*5+k*2+x*y)%5>1,X=x*64+16,Y=y*73+12;if(!lit){g.fillStyle='#ffffff22';g.fillRect(X-4,Y-4,40,48)}g.fillStyle=lit?(on&&!day?N.lit:'#000'):(on?N.lit:'#10060c');g.beginPath();roof==='dome'||roof==='shroom'?g.arc(X+16,Y+20,16,0,7):g.rect(X,Y,32,40);g.fill();g.fillStyle=lit?'#000':N.b[k];g.fillRect(X+14,Y,4,40);g.fillRect(X,Y+18,32,4)}});const m=new THREE.MeshPhongMaterial({map:f(0),emissive:'#ffffff',emissiveMap:f(1),shininess:0});V.own.push(m);return m});
+ /* кварталы */
+ const kinds=shuf([...ORDER.slice(1),'inn','kiosk','plaza',null,null],r),blocks=[],doors=[],DIR=[[0,1],[1,0],[0,-1],[-1,0]],floaters=[];
+ kinds.forEach((k,i)=>{const cx=(i%4-1.5)*PT,cz=(Math.floor(i/4)-1)*PT;
+  if(k==='plaza'){cyl(5.4,5.6,.25,N.far,cx,0,cz,null,24);cyl(2.6,2.8,.8,N.b[1],cx,.2,cz,null,16);cyl(2.3,2.3,.1,glow(COL.shop),cx,.95,cz,null,16);cyl(.3,.5,2.6,N.b[2],cx,.8,cz);const f=dome(1.1,N.far,cx,3.3,cz);f.rotation.x=Math.PI;sph(.4,glow(N.lit),cx,3.6,cz);blocks.push({x0:cx-2.8,x1:cx+2.8,z0:cz-2.8,z1:cz+2.8,h:2,c:k,cx,cz});for(const a of[.8,2.3,3.9,5.5]){const tx=cx+Math.cos(a)*4.6,tz=cz+Math.sin(a)*4.6;cyl(.14,.22,1.6,'#5a3420',tx,0,tz);sph(1,day?'#6fae55':N.far,tx,2.3,tz);sph(.7,day?'#8cc56a':N.b[1],tx+.4,3,tz+.2)}return}
+  const w=10+r()*2.4,d=10+r()*2.4,h=7+r()*7,g=grp(cx,0,cz),up=grp(0,0,0,g),m=facade[i%3];box(w+.5,.5,d+.5,N.far,0,0,0,g);
+  const put2=(W,H,D,y,p)=>box(W,H,D,m,0,y,0,p);
+  if(quirk==='twist'){put2(w,h*.55,d,.5,g);up.position.y=.5+h*.55;up.rotation.y=.35+r()*.5;put2(w*.72,h*.5,d*.72,0,up);roof3(up,w*.72,d*.72,h*.5)}
+  else if(quirk==='float'){put2(w,h*.55,d,.5,g);box(w+.3,.3,d+.3,N.far,0,.5+h*.55,0,g);up.position.y=1.9+h*.55;put2(w*.86,h*.4,d*.86,0,up);roof3(up,w*.86,d*.86,h*.4);floaters.push([up,up.position.y,r()*6])}
+  else{put2(w,h,d,.5,g);up.position.y=.5;roof3(up,w,d,h);if(quirk==='lean'){up.rotation.z=(r()-.5)*.09}}
+  blocks.push({x0:cx-w/2-.3,x1:cx+w/2+.3,z0:cz-d/2-.3,z1:cz+d/2+.3,h:h+1,c:k,cx,cz});
+  if(k){const D=DIR[ri(0,3,r)],off=D[0]?w/2:d/2,c=COL[k]||(k==='inn'?'#ffeadd':'#ffc65c'),dg=grp(cx+D[0]*off,0,cz+D[1]*off);dg.rotation.y=Math.atan2(D[0],D[1]);
+   box(2.5,3,.4,'#160a10',0,.1,.1,dg);const a=cyl(1.25,1.25,.4,'#160a10',0,0,0,dg,20);a.rotation.x=Math.PI/2;a.position.set(0,3.1,.1);box(1.9,2.9,.16,glow(c),0,.2,.27,dg);const b=cyl(.95,.95,.16,glow(c),0,0,0,dg,20);b.rotation.x=Math.PI/2;b.position.set(0,3.1,.27);box(.06,3.6,.05,'#160a10',0,.2,.36,dg);sph(.09,'#160a10',.25,1.6,.4,dg);box(3,.2,1.1,N.far,0,0,.7,dg);disc(3.4,c,0,.06,2.6,dg,.3);const pb=cyl(.5,.5,24,glow(c,{transparent:true,opacity:.17,side:THREE.DoubleSide,depthWrite:false,fog:false}),0,0,2.2,dg,10);pb.castShadow=false;
+   const nm=k==='inn'?['Гостиница']:k==='kiosk'?['Киоск']:W[k].sign;box(3.9,nm.length*.62+.45,.12,'#160a10',0,4.45,.3,dg);sign(nm,3.7,'#ffeadd','#2a0f1f',dg,0,4.45+(nm.length*.62+.45)/2,.38);if(S.lights[k]){const l=grp(1.75,3.4,.7,dg);cyl(.2,.26,.42,glow('#fff1a8'),0,0,0,l);cone(.3,.2,'#c98d78',0,.42,0,l)}
+   const o={t:'d',d:k,x:cx+D[0]*(off+1.7),z:cz+D[1]*(off+1.7),c};doors.push(o);pickable(dg,()=>tap(o))}});
+ function roof3(p,w,d,y){if(roof==='spire'){const e=cone(1,5+r()*3,N.far,0,y,0,p,4);e.rotation.y=Math.PI/4;e.scale.x=w*.76;e.scale.z=d*.76}else if(roof==='dome'){dome(1,N.far,0,y,0,p).scale.set(w*.5,3.6,d*.5);cyl(.08,.08,1.4,N.far,0,y+3.5,0,p);sph(.3,glow(N.lit),0,y+5,0,p)}else if(roof==='shroom'){dome(1,N.far,0,y-.4,0,p).scale.set(w*.72,4,d*.72);for(const[a,b,c]of[[.35,2.6,.9],[-.3,3,.7],[.05,3.4,.8],[-.4,1.8,.6]])sph(c,N.lit,a*w,y+b-1,(c-.7)*d*1.2,p,.5)}else if(roof==='book'){for(let i=0;i<4;i++){const e=box(w*.95,.8,d*.8,i%2?N.far:N.lit,(r()-.5),y+i*.82,(r()-.5),p);e.rotation.y=(r()-.5)*.5}}else{box(w+.6,.5,d+.6,N.far,0,y,0,p);box(1.4,2.4,1.4,N.far,w*.25,y+.4,-d*.2,p);cyl(1.1,1.1,1.6,N.b[1],-w*.22,y+1.4,d*.1,p);for(const s of[-.6,.6])cyl(.07,.07,1.2,N.far,-w*.22+s,y+.4,d*.1,p)}}
+ /* фонари */
+ for(let i=0;i<5;i++)for(const z of[-PT/2,PT/2]){const x=(i-2)*PT+(i%2?3.2:-3.2),zz=z+3.1;if(Math.abs(x)>BX||(i===2&&z>0))continue;cyl(.09,.16,4.4,'#150810',x,0,zz,null,7);box(.9,.1,.1,'#150810',x+.35,4.3,zz);cone(.42,.3,'#150810',x+.75,4.2,zz);sph(.26,glow(N.lit),x+.75,4.05,zz);if(!day)disc(2.6,N.lit,x+.75,.05,zz,null,.2)}
+ /* горизонт */
+ for(let i=0;i<46;i++){const a=i/46*TAU,R=66+(i*37)%26,h=9+(i*53)%20,e=box(9,h,9,M(N.far),Math.cos(a)*R*1.12,0,Math.sin(a)*R);e.castShadow=false;const t=cone(6.6,5,M(N.far),Math.cos(a)*R*1.12,h,Math.sin(a)*R,null,4);t.castShadow=false;t.rotation.y=.78}
+ for(const s of[-1,1]){box(BX*2+2,1.3,.7,N.far,0,0,s*(BZ+.6));box(.7,1.3,BZ*2+2,N.far,s*(BX+.6),0,0)}
+ /* луна и маяк */
+ sph(day?15:19,glow(day?'#fff6d8':'#fff2d8',{fog:false}),-120,120,-220);
+ const lx=30,lz=-108,LH=grp(lx,0,lz);rock(16,M(N.g),0,2,0,LH,.8);cyl(3.4,5.4,38,M('#ffeadd',{fog:false}),0,8,0,LH,14);cyl(4.05,4.7,9,M('#ff6240',{fog:false}),0,20,0,LH,14);cyl(4.6,4.6,1,M('#2a0f1f',{fog:false}),0,46,0,LH,14);cyl(2.6,2.6,5,glow(nLights()?'#fff1a8':'#4b1f38',{fog:false}),0,47,0,LH,12);cone(4.2,4.5,M('#ff6240',{fog:false}),0,52,0,LH,14);
+ const beam=grp(0,49.5,0,LH);if(nLights()&&!day)for(const s of[0,Math.PI]){const b=grp(0,0,0,beam);b.rotation.y=s;const c=put(gg('beam',()=>{const q=new THREE.CylinderGeometry(9,1,150,16,1,true);q.translate(0,75,0);q.rotateX(Math.PI/2);return q}),glow('#fff1a8',{transparent:true,opacity:.05+nLights()*.022,side:THREE.DoubleSide,depthWrite:false,fog:false}),0,0,0,b)}
+ /* жители */
+ const names=shuf(NAMES,r),lines=shuf(LINES,r),thief=ri(0,6,r),ppl=[];let guard=0;while(ppl.length<7&&guard++<900){const hz=r()<.6,x=hz?(r()-.5)*2*(X0+6):pick([-PT,0,PT],r)+(r()-.5)*3.4,z=hz?pick([-PT/2,PT/2],r)+(r()-.5)*3.4:(r()-.5)*2*(Z0+6);if(Math.hypot(x,z-PT/2)<5||ppl.some(p=>Math.hypot(p.x-x,p.z-z)<7)||doors.some(p=>Math.hypot(p.x-x,p.z-z)<3.4)||blocks.some(b=>x>b.x0-.8&&x<b.x1+.8&&z>b.z0-.8&&z<b.z1+.8))continue;const i=ppl.length,o={t:'p',x,z,h:pick(HEADS,r),c:pick(['#e8a33d','#d65a7c','#3fa3a0','#8f6bd1','#c8d0d8','#e07a4f'],r),n:names[i],l:lines[i],lamp:i===thief,ph:r()*6};o.g=person3(o,x,z,N.lit);o.g.rotation.y=r()*TAU;pickable(o.g,()=>tap(o));ppl.push(o)}
+ /* игрок и камера */
+ const same=S.cnight===S.night&&S.pz!=null;let px=same?S.px:0,pz=same?S.pz:PT/2,face=same?S.pf||0:Math.PI,cy=face+Math.PI,pit=.34,ph=0,near=null,jp=null,jx=0,jz=0,free=0;const H=hero3(px,0,pz);disc(.55,'#000000',0,.05,0,H,.5);
+ const wp=dust(weather==='rain'?420:200,{snow:'#ffffff',rain:'#bfe0f0',fire:N.lit,leaf:'#ffb070',up:'#ffeadd'}[weather],{snow:.16,rain:.09,fire:.17,leaf:.24,up:.16}[weather],44,18);
+ const J=joy(),info=document.createElement('div');info.className='tag';const mm=document.createElement('canvas');mm.className='mini';mm.width=mm.height=240;const act=document.createElement('button');act.className='act';act.hidden=true;act.onclick=()=>use(near);V.box.append(J,info,mm,act);
+ const nmH=shuf(STREETS,r);const street=()=>{const a=[[Math.abs(pz+PT/2),0],[Math.abs(pz-PT/2),1],[Math.abs(px+PT),2],[Math.abs(px),3],[Math.abs(px-PT),4]].sort((p,q)=>p[0]-q[0])[0];return a[0]<4.5?nmH[a[1]]:'задворки'};let cur0='';
+ const label=o=>o.t==='p'?'Поговорить':o.d==='inn'?'Гостиница':o.d==='kiosk'?'Киоск':'Войти';
+ const tap=o=>{if(Math.hypot(o.x-px,o.z-pz)<9)use(o);else toast('Подойди ближе')};
+ function use(o){if(!o||dlgOpen||!S.begun)return;S.px=px;S.pz=pz;S.pf=face;S.cnight=S.night;save();sfx.tap();if(o.t==='p')return talk(o);
+  if(o.d==='inn')return dlg('Гостиница «До завтра»','<p>Ключи здесь выдают без номера: к утру комната всё равно станет другой. Лечь спать и проснуться в новом городе?</p>',[['Переночевать',()=>{newNight();go('city');toast('Ночь '+S.night+'. Город изменился')}],['Остаться']]);if(o.d==='kiosk')return kiosk();enter(o.d)}
  function talk(p){const can=S.found<3&&S.guess!==S.night;dlg(p.n[0].toUpperCase()+p.n.slice(1),`<p>«${p.l}»</p>${S.found<3?`<p>Фонарщик узнан: ${S.found} из 3.${can?'':' Сегодня ты уже назвал имя, жди следующей ночи.'}</p>`:''}`,[['Попрощаться'],...(can?[['Ты и есть Фонарщик',()=>{S.guess=S.night;if(p.lamp){S.found++;hud();if(S.found>=3)win('city',30,'Фонарщик снимает третье лицо и смеётся: «Ты смотришь под ноги, а не в глаза. Держи». В его ладони огонь самого города.');else{sfx.ok();dlg('Узнал!',`<p>«Верно. Завтра я буду кем-нибудь другим». Узнано: ${S.found} из 3.</p>`,[['До завтра']])}}else{sfx.bad();save();dlg('Не он','<p>«Я? Да у меня и тень есть, взгляните». Попробуй следующей ночью и смотри на мостовую под ногами.</p>',[['Извиниться']])}}]]:[])])}
- function step(dt){let v=0;if(keys.has('ArrowLeft')||keys.has('a'))v=-1;if(keys.has('ArrowRight')||keys.has('d'))v=1;if(v)target=act=null;
-  if(target!=null){if(Math.abs(target-px)<5){target=null;if(act){const a=act;act=null;use(a)}}else v=Math.sign(target-px)}
-  if(v){dir=v;ph+=dt*11;px=clamp(px+v*dt*(S.up.boots?300:215),40,streets[si].len-40)}else ph=0;
-  const goal=clamp(px-VW/2,0,Math.max(0,streets[si].len-VW));cam+=(goal-cam)*Math.min(1,dt*6);
-  let best=null,bd=46;for(const o of list()){const d=Math.abs(o.x-px)+(o.t==='p'?-6:0);if(d<bd){bd=d;best=o}}near=best;bAct.hidden=!near;if(near)bAct.textContent=label(near)}
- function roofD(b,top){const m=b.x+b.w/2;
-  if(roof==='spire'){P([[b.x-6,top],[m,top-90-b.s%30],[b.x+b.w+6,top]],N.far);P([[m,top-90-b.s%30],[b.x+b.w+6,top],[m+14,top]],b.c)}
-  else if(roof==='dome'){cx.fillStyle=N.far;cx.beginPath();cx.ellipse(m,top,b.w/2,58,0,Math.PI,0);cx.fill();L(m,top-58,m,top-86,N.far,4);C(m,top-88,6,N.lit)}
-  else if(roof==='shroom'){cx.fillStyle=N.far;cx.beginPath();cx.ellipse(m,top+8,b.w/2+16,72,0,Math.PI,0);cx.fill();[[-.28,-22,9],[.05,-42,12],[.3,-18,8]].forEach(q=>C(m+q[0]*b.w,top+q[1],q[2],N.lit+'99'))}
-  else if(roof==='book'){for(let i=0;i<4;i++)R(b.x-8+((b.s*(i+3))%17),top-16*(i+1),b.w-6,14,i%2?N.far:N.lit+'66',3)}
-  else{R(b.x-6,top-12,b.w+12,14,N.far,3);R(b.x+22,top-54,20,44,b.c);L(b.x+b.w-40,top-12,b.x+b.w-40,top-62,N.far,3);L(b.x+b.w-56,top-50,b.x+b.w-24,top-50,N.far,3)}}
- function draw(t){const s=streets[si],G=VH-112;R(0,0,VW,VH,grad(0,G,...N.sky));
-  for(let i=0;i<40;i++)C((i*97.3)%VW,(i*53.7)%(G*.45),i%5?1:1.9,'#fff9');
-  const mx=VW*.76-cam*.03;C(mx,92,40,'#fff2d8');C(mx+13,84,34,N.sky[0]==='#160609'?'#e2472f':'#fff9ec');
-  /* маяк вдали */
-  const lx=VW*.3-cam*.06+80,ly=G-178,n=nLights();if(n){const a=calm?-.35:Math.sin(t*.4)*.5-.35;cx.globalAlpha=.08+n*.045;P([[lx,ly-8],[lx+Math.cos(a)*900,ly+Math.sin(a)*900-90],[lx+Math.cos(a)*900,ly+Math.sin(a)*900+90]],'#fff1a8');cx.globalAlpha=1}
-  P([[lx-10,ly],[lx+10,ly],[lx+20,G],[lx-20,G]],'#ffeadd');P([[lx-13,ly+50],[lx+13,ly+50],[lx+16,ly+84],[lx-16,ly+84]],'#ff6240');P([[lx+4,ly],[lx+10,ly],[lx+20,G],[lx+8,G]],'#2a0f1f33');R(lx-11,ly-20,22,20,n?'#fff1a8':'#4b1f38');P([[lx-14,ly-20],[lx,ly-36],[lx+14,ly-20]],'#ff6240');
-  cx.save();cx.translate(-cam*.35,0);for(let i=0;i<34;i++){const h=70+(i*61+S.night*37)%120;R(i*74-20,G-h,62,h,N.far);P([[i*74-20,G-h],[i*74+11,G-h-22-(i*13)%30],[i*74+42,G-h]],N.far);if(i%2)R(i*74+4,G-h+22,8,12,N.lit+'88')}cx.restore();
-  R(0,G-2,VW,VH,N.g);
-  cx.save();cx.translate(-cam,0);
-  for(const b of s.bs){if(b.x>cam+VW+40||b.x+b.w<cam-40)continue;const top=G-b.h,m=b.x+b.w/2;
-   if(b.d==='arch'){R(b.x,top,b.w,b.h,b.c);roofD(b,top);cx.fillStyle=grad(top+60,G,N.sky[1],N.sky[2]);cx.beginPath();cx.moveTo(m-46,G);cx.lineTo(m-46,G-92);cx.arc(m,G-92,46,Math.PI,0);cx.lineTo(m+46,G);cx.fill();for(let i=0;i<5;i++)R(m-40+i*4,G-12*(i+1),80-i*8,11,N.g);T('Переулок',m,top+48,N.lit,16);continue}
-   R(b.x,top,b.w,b.h,b.c);R(b.x+b.w-26,top,26,b.h,'#0000002b');roofD(b,top);
-   for(let j=0;top+26+j*52<G-150;j++)for(let i=0;i<3;i++){const wx=b.x+20+i*(b.w-68)/2,wy=top+26+j*52,on=(b.s*(i+2)+j*7+i)%3;R(wx,wy,28,34,on?N.lit:'#0004',roof==='dome'||roof==='shroom'?14:3);if(on){L(wx+14,wy+1,wx+14,wy+33,b.c,2.5);L(wx+1,wy+17,wx+27,wy+17,b.c,2.5)}}
-   if(b.d){const c=COL[b.d]||(b.d==='inn'?'#ffeadd':'#ffc65c');cx.globalAlpha=.2+(calm?0:.06*Math.sin(t*2+b.s));C(m,G-46,62,c,74);cx.globalAlpha=1;cx.fillStyle='#160a10';cx.beginPath();cx.roundRect(m-30,G-94,60,94,[30,30,0,0]);cx.fill();cx.fillStyle=c;cx.beginPath();cx.roundRect(m-25,G-89,50,89,[25,25,0,0]);cx.fill();P([[m+4,G-88],[m+25,G-66],[m+25,G],[m+4,G]],'#0002');C(m+14,G-40,3.5,'#160a10');
-    const nmv=b.d==='inn'?['Гостиница']:b.d==='kiosk'?['Киоск']:W[b.d].sign;const h=nmv.length*17+12;R(m-68,G-106-h,136,h,'#ffeadd',6);nmv.forEach((q,i)=>T(q,m,G-106-h+20+i*17,'#2a0f1f',14));if(S.lights[b.d]){C(m+60,G-106-h,11,'#8fe3cf');L(m+55,G-106-h,m+59,G-102-h,'#0c2f28',3);L(m+59,G-102-h,m+66,G-111-h,'#0c2f28',3)}}
-   else{R(m-19,G-64,38,64,'#0005',4)}}
-  for(let x=30;x<s.len;x+=230){L(x,G+10,x,G-128,'#150810',5);L(x,G-128,x+20,G-134,'#150810',4);cx.globalAlpha=.13;P([[x+20,G-128],[x-36,G+22],[x+76,G+22]],N.lit);cx.globalAlpha=1;C(x+20,G-128,8,N.lit)}
-  cx.globalAlpha=.55;R(0,G+6,s.len,34,N.far);cx.globalAlpha=1;for(let x=0;x<s.len;x+=38)L(x,G+8,x-10,G+38,N.g,2);
-  for(const p of s.ps)person(p,G+26,t);
-  C(px,G+34,19,'#0009',5);hero(px,G+34,ph,dir);cx.restore();
-  if(!calm)for(const q of pt){let x=q[0],y=q[1];if(weather==='snow'){x=(x+Math.sin(t+q[2]*9)*.02+1)%1;y=(y+t*.04*q[2])%1;C(x*VW,y*VH,2.4*q[2],'#fffc')}else if(weather==='rain'){y=(y+t*q[2])%1;L(x*VW,y*VH,x*VW-3,y*VH+13,'#cfe9f544',1.5)}else if(weather==='fire'){C((x+Math.sin(t*.3+q[2]*20)*.04)*VW,(y+Math.cos(t*.4+q[2]*9)*.03)*VH,2,N.lit)}else if(weather==='leaf'){x=(x+t*.03)%1;y=(y+t*.05*q[2])%1;C(x*VW,y*VH,4,'#ff9a5f',2)}else{y=(y-t*.05*q[2]+99)%1;R(x*VW,y*VH,5,7,'#ffeadd77')}}
-  if(!S.begun)return;T(s.name[0].toUpperCase()+s.name.slice(1),16,30,'#ffeadd',17,'left');T(`${N.n}, №${S.night}`,16,51,'#ffeaddcc',14,'left','500');}
- function person(p,y,t){const b=calm?0:Math.sin(t*2+p.p)*1.5;if(!p.lamp)C(p.x+5,y+1,22,'#000a',6);cx.save();cx.translate(p.x,y);R(-9,-14,7,14,'#160a10',2);R(3,-14,7,14,'#160a10',2);cx.translate(0,b);P([[-11,-52],[11,-52],[18,-10],[-18,-10]],p.c);P([[3,-52],[11,-52],[18,-10],[6,-10]],'#0003');L(-10,-46,-18,-26,p.c,6);L(10,-46,18,-26,p.c,6);for(let i=0;i<3;i++)C(0,-44+i*11,1.8,'#fff9');
-  const e=()=>{C(-4,-66,1.8,'#160a10');C(5,-66,1.8,'#160a10')};
-  if(p.h==='cat'){P([[-13,-68],[-11,-86],[-2,-76]],'#3b3038');P([[13,-68],[11,-86],[2,-76]],'#3b3038');C(0,-66,13,'#3b3038',11);C(-5,-67,3,'#ffe27a');C(5,-67,3,'#ffe27a');C(-5,-67,1.2,'#160a10',2.6);C(5,-67,1.2,'#160a10',2.6)}
-  else if(p.h==='lamp'){L(0,-52,0,-60,'#160a10',4);P([[-9,-82],[9,-82],[17,-60],[-17,-60]],N.lit);P([[3,-82],[9,-82],[17,-60],[7,-60]],'#0002')}
-  else if(p.h==='fish'){C(0,-67,15,'#f08a5d',12);P([[-12,-67],[-24,-77],[-24,-57]],'#f08a5d');C(7,-70,4,'#fff');C(8,-70,2,'#160a10')}
-  else if(p.h==='clock'){C(0,-68,15,'#ffeadd');C(0,-68,12,'#fff');L(0,-68,0,-77,'#160a10',2);L(0,-68,6,-65,'#160a10',2)}
-  else if(p.h==='cup'){R(-12,-80,24,26,'#ffeadd',6);cx.strokeStyle='#ffeadd';cx.lineWidth=4;cx.beginPath();cx.arc(13,-68,6,-1.5,1.5);cx.stroke();e()}
-  else if(p.h==='moon'){cx.fillStyle='#fff1a8';cx.beginPath();cx.arc(0,-68,15,.6,5.2);cx.quadraticCurveTo(-4,-68,12,-59);cx.fill();C(-6,-70,1.8,'#160a10')}
-  else{C(0,-65,11,'#f0c09c');R(-13,-76,26,4,'#160a10');R(-8,-90,16,15,'#160a10',2);e();L(-6,-60,6,-60,'#5a3420',3)}cx.restore()}
- cv.onpointerdown=e=>{if(!S.begun)return;const[x]=at(e),wx=x+cam;let o=null,d=52;for(const q of list())if(Math.abs(q.x-wx)<d){d=Math.abs(q.x-wx);o=q}act=o;target=o?o.x:clamp(wx,40,streets[si].len-40)};
- cam=clamp(px-VW/2,0,9999);
- return{key:k=>{if((k==='e'||k==='у'||k==='ArrowUp')&&near)use(near)},api:{streets,use,set:v=>px=v,get si(){return si}}}
-}};
-const UPS=[['boots','Сапоги-скороходы','Быстрее ходишь по городу',25],['thermos','Термос с храбростью','+1 жизнь в доставке',30],['lens','Карманная лупа','+2 часа в поезде',30],['compost','Мешок компоста','+1 энергия в саду каждый день',35],['rope','Связка досок','Остров: старт с 4 досками',30],['bell','Дверной колокольчик','Монстры ждут на 20 секунд дольше',30]];
-function kiosk(){dlg('Киоск «Всё ещё открыто»',`<p>У тебя монет: ${S.coins}</p>`+UPS.map(u=>`<button data-u="${u[0]}" ${S.up[u[0]]||S.coins<u[3]?'disabled':''}>${lampSvg('#ffc65c',S.up[u[0]])}<span>${u[1]}<small>${u[2]}</small></span><b>${S.up[u[0]]?'куплено':u[3]}</b></button>`).join(''),[['Закрыть']]);
- $$('[data-u]').forEach(b=>b.onclick=()=>{const u=UPS.find(q=>q[0]===b.dataset.u);S.coins-=u[3];S.up[u[0]]=1;hud();sfx.ok();kiosk()})}
-function finale(){S.ended=true;save();sfx.win();dlg('Маяк горит',`${svg(500,210,`<defs><linearGradient id="dw" x2="0" y2="1"><stop stop-color="#ff9a5f"/><stop offset="1" stop-color="#ffe3a0"/></linearGradient></defs><rect width="500" height="210" rx="14" fill="url(#dw)"/><circle cx="330" cy="150" r="52" fill="#fff6dc"/><path d="M120 46 500 0v120z" fill="#fff" opacity=".45"/><path d="M0 150q120-30 250 0t250 0v60H0z" fill="#b83a45"/><path d="M0 175q120-20 250 0t250 0v35H0z" fill="#7a2741"/><path d="M108 58h24l14 110h-52z" fill="#ffeadd"/><path d="M103 95h34l4 32h-42z" fill="#ff6240"/><path d="M106 36h28v22h-28z" fill="#fff1a8"/><path d="m102 36 18-20 18 20z" fill="#ff6240"/><g transform="translate(190 118)">${heroSvg}</g>`)}<p>Восемь огней сливаются в один луч. Впервые за сто ночей город просыпается на том же месте, где заснул: те же улицы, те же лица, и почтальон знает дорогу домой.</p><p>Ночей в пути: ${S.night}. Заработано и не потрачено монет: ${S.coins}.</p>`,[['Гулять дальше'],['Начать заново',reset]])}
-function reset(){Object.assign(S,{night:1,seed:Math.floor(Math.random()*1e6),coins:0,lights:{},found:0,guess:0,up:{},fruit:0,begun:false,ended:false,cx:0});save();go('city')}
+ V.down=p=>{const b=V.box.getBoundingClientRect();if(!jp&&p.x0-b.left<b.width*.5&&S.begun){jp=p;p.joy=1;J.style.left=p.x0-b.left+'px';J.style.top=p.y0-b.top+'px';J.classList.add('on')}};
+ V.drag=(p,dx,dy)=>{if(p.joy&&p===jp){const X=p.x-p.x0,Y=p.y-p.y0,l=Math.hypot(X,Y),k=Math.min(1,l/46)/(l||1);jx=X*k;jz=Y*k;if(l<8)jx=jz=0;J.firstChild.style.transform=`translate(${jx*40}px,${jz*40}px)`}else{cy-=dx*.0065;pit=clamp(pit+dy*.004,.08,1.15);free=1.6}};
+ V.up=p=>{if(p===jp){jp=null;jx=jz=0;J.classList.remove('on');J.firstChild.style.transform=''}};
+ const inB=(x,z,y,m)=>blocks.some(b=>y<b.h&&x>b.x0-m&&x<b.x1+m&&z>b.z0-m&&z<b.z1+m);
+ function solid(){for(const b of blocks){const m=.5,x0=b.x0-m,x1=b.x1+m,z0=b.z0-m,z1=b.z1+m;if(px>x0&&px<x1&&pz>z0&&pz<z1){const q=[px-x0,x1-px,pz-z0,z1-pz],k=q.indexOf(Math.min(...q));k===0?px=x0:k===1?px=x1:k===2?pz=z0:pz=z1}}for(const p of ppl){const d=Math.hypot(px-p.x,pz-p.z);if(d<.95&&d>.001){px=p.x+(px-p.x)/d*.95;pz=p.z+(pz-p.z)/d*.95}}px=clamp(px,-BX,BX);pz=clamp(pz,-BZ,BZ)}
+ function map(){const g=mm.getContext('2d'),k=240/(BX*2+4),X=v=>(v+BX+2)*k,Z=v=>(v+BX+2)*k;g.clearRect(0,0,240,240);g.fillStyle='#1b0914cc';g.beginPath();g.rect(0,Z(-BZ-1),240,(BZ*2+2)*k);g.fill();g.fillStyle='#ffffff2b';blocks.forEach(b=>g.fillRect(X(b.x0),Z(b.z0),(b.x1-b.x0)*k,(b.z1-b.z0)*k));doors.forEach(d=>{g.fillStyle=d.c;g.beginPath();g.arc(X(d.x),Z(d.z),8,0,7);g.fill();if(S.lights[d.d]){g.fillStyle='#1b0914';g.beginPath();g.arc(X(d.x),Z(d.z),3.5,0,7);g.fill()}});g.fillStyle='#ffffffaa';ppl.forEach(p=>g.fillRect(X(p.x)-2.5,Z(p.z)-2.5,5,5));g.save();g.translate(X(px),Z(pz));g.rotate(-face+Math.PI);g.fillStyle='#ff6240';g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(0,-13);g.lineTo(9,9);g.lineTo(-9,9);g.closePath();g.fill();g.stroke();g.restore()}
+ let mt=0;
+ run3((dt,t)=>{
+  floaters.forEach(f=>f[0].position.y=f[1]+Math.sin(t*.8+f[2])*.35);beam.rotation.y=t*.35;
+  if(!calm){const q={snow:[.4,-1.6,.2],rain:[.6,-17,0],fire:[Math.sin(t)*.4,Math.cos(t*.7)*.3,.2],leaf:[1.6,-1.2,.5],up:[.2,1.3,0]}[weather];wp.userData.mv(q[0]*dt,q[1]*dt,q[2]*dt)}wp.position.set(px,0,pz);
+  if(!S.begun){const a=t*.07+.4;V.cam.position.set(Math.sin(a)*46,21,Math.cos(a)*38);V.cam.lookAt(0,5,0);sunAt(0,0,0);return}
+  let ix=jx,iz=jz;if(keys.has('ArrowLeft')||keys.has('a'))ix-=1;if(keys.has('ArrowRight')||keys.has('d'))ix+=1;if(keys.has('ArrowUp')||keys.has('w'))iz-=1;if(keys.has('ArrowDown')||keys.has('s'))iz+=1;const l=Math.min(1,Math.hypot(ix,iz));
+  free=Math.max(0,free-dt);
+  if(l>.05){const a=Math.atan2(ix,iz)+cy,sp=(S.up.boots?8.6:6.2)*l;px+=Math.sin(a)*sp*dt;pz+=Math.cos(a)*sp*dt;face+=angd(face,a)*Math.min(1,dt*12);ph+=dt*sp*1.75;if(!free)cy+=Math.sin(angd(cy+Math.PI,a))*dt*1.5}else ph=0;solid();
+  H.position.set(px,0,pz);H.rotation.y=face;walk(H,ph);sunAt(px,0,pz);
+  let D=V.w<V.h?7.6:7,best=D;for(let s=.6;s<D;s+=.35){const X=px+Math.sin(cy)*Math.cos(pit)*s,Z=pz+Math.cos(cy)*Math.cos(pit)*s;if(inB(X,Z,1.7+Math.sin(pit)*s,.35)){best=Math.max(1.6,s-.4);break}}V.cd=ease(V.cd??best,best,dt,best<(V.cd??best)?18:4);
+  V.cam.position.set(px+Math.sin(cy)*Math.cos(pit)*V.cd,1.7+Math.sin(pit)*V.cd,pz+Math.cos(cy)*Math.cos(pit)*V.cd);V.cam.lookAt(px,1.9,pz);
+  let bd=3;near=null;for(const o of doors.concat(ppl)){const d=Math.hypot(o.x-px,o.z-pz)+(o.t==='p'?.4:0);if(d<bd){bd=d;near=o}if(o.g){const u=o.g.userData;u.b.position.y=calm?0:Math.sin(t*2+o.ph)*.03;if(d<6)o.g.rotation.y+=angd(o.g.rotation.y,Math.atan2(px-o.x,pz-o.z))*Math.min(1,dt*5)}}
+  act.hidden=!near;if(near&&act.textContent!==label(near))act.textContent=label(near);mt-=dt;if(mt<0){mt=.12;map();const s=street();if(s!==cur0){cur0=s;info.innerHTML=`<b>${s[0].toUpperCase()+s.slice(1)}</b><br>${N.n}, №${S.night}`}}});
+ if(!S.begun){V.box.classList.add('ttl');const t=document.createElement('div');t.id='title';t.innerHTML='<h1>Город восьми огней</h1><p>Старый маяк погас, и город теперь забывает себя каждую ночь. Ты курьер с порталом. За дверями города спрятаны восемь огней: собери их и верни городу утро.</p><button id="bGo">Начать первую ночь</button>';V.box.append(t);$('#bGo').onclick=()=>{S.begun=true;save();t.remove();V.box.classList.remove('ttl');sfx.ok();dlg('Город после заката',`<ul>${W.city.rules.map(x=>`<li>${x}</li>`).join('')}</ul><p><b>На телефоне:</b> веди пальцем слева, чтобы идти, справа, чтобы осмотреться. <b>На компьютере:</b> стрелки или WASD, мышь поворачивает камеру, E для действия.</p>`,[['Пойти на улицу']])}}
+ else if(nLights()===8&&!S.ended)setTimeout(()=>{if(curId==='city'&&!dlgOpen&&!S.ended)finale()},400);
+ return{key:k=>{if((k==='e'||k==='у'||k==='Enter')&&near)use(near)},api:{ppl,doors,use,set:(x,z,f)=>{px=x;pz=z;if(f!=null){face=f;cy=f+Math.PI}},get p(){return[px,pz,near]}}}}
