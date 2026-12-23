@@ -43,7 +43,7 @@ function frame(pts,dir,tg,mx=.93,my=.9){const c=V.cam,d=new THREE.Vector3(...dir
 function stopLoop(){cancelAnimationFrame(raf3);raf3=0;if(!V)return;Object.values(V.mats).forEach(m=>m.dispose());V.tex.forEach(t=>t.dispose());V.own.forEach(t=>t.dispose());V.sun.shadow.map?.dispose();V=null}
 function size3(){const w=V.box.clientWidth,h=V.box.clientHeight;if(!w||!h)return false;if(w!==V.w||h!==V.h){V.w=w;V.h=h;ren.setSize(w,h);V.cam.aspect=w/h;V.cam.updateProjectionMatrix();V.fit?.()}return true}
 function run3(step){V.step=step;let last=0;const me=V,fr=t=>{if(V!==me)return;raf3=requestAnimationFrame(fr);if(window.game?.still)return;const dt=Math.min(.05,(t-last)/1000||0);last=t;tick3(dt)};size3();raf3=requestAnimationFrame(fr)}
-function tick3(dt,draw=true){if(!V||!size3())return;const me=V;if(!dlgOpen){V.t+=dt;V.step(dt,V.t)}if(V!==me)return;V.sky.position.copy(V.cam.position);if(draw)ren.render(V.scene,V.cam)}
+function tick3(dt,draw=true){if(!V||!size3())return;const me=V;if(!dlgOpen){V.t+=dt;V.step(dt,V.t)}if(V!==me)return;const s=camIn(dlgOpen?0:dt);V.sky.position.copy(V.cam.position);if(draw)ren.render(V.scene,V.cam);if(s){V.cam.position.copy(s.p);V.cam.quaternion.copy(s.q)}}
 /* касания */
 const ray=()=>gg('ray',()=>new THREE.Raycaster());
 function hit(x,y,list){const r=ren.domElement.getBoundingClientRect(),q=ray();q.setFromCamera({x:(x-r.left)/r.width*2-1,y:1-(y-r.top)/r.height*2},V.cam);return q.intersectObjects(list,true)}
@@ -52,9 +52,9 @@ function wire(c){const P=new Map();c.addEventListener('pointerdown',e=>{if(dlgOp
  const up=e=>{const p=P.get(e.pointerId);if(!p)return;P.delete(e.pointerId);if(!V)return;V.up?.(p);if(e.type==='pointerup'&&p.m<10&&!dlgOpen){const h=hit(p.x,p.y,V.picks)[0];if(h){let o=h.object;while(o&&!o.userData.fn)o=o.parent;o?.userData.fn(h)}}};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);c.addEventListener('contextmenu',e=>e.preventDefault())}
 /* курьер, лицом к +z, рост 1.75 м */
 function hero3(x,y,z,p){const g=grp(x,y,z,p),b=grp(0,0,0,g);const la=limb(-.13,.62,0,.085,.58,'#26384f',g,'#1a0f16'),lb=limb(.13,.62,0,.085,.58,'#26384f',g,'#1a0f16');
- cyl(.19,.34,.74,'#ff6240',0,.52,0,b,9);box(.09,.5,.03,'#7d4526',.02,.66,.29,b).rotation.z=.5;box(.36,.34,.18,'#a4623a',-.02,.66,-.36,b);box(.37,.13,.2,'#7d4526',-.02,.88,-.36,b);
+ cyl(.19,.34,.74,FITS[S.fit][2],0,.52,0,b,9);box(.09,.5,.03,'#7d4526',.02,.66,.29,b).rotation.z=.5;box(.36,.34,.18,'#a4623a',-.02,.66,-.36,b);box(.37,.13,.2,'#7d4526',-.02,.88,-.36,b);
  const aa=limb(-.27,1.16,0,.07,.46,'#ff8a68',b),ab=limb(.27,1.16,0,.07,.46,'#ff8a68',b);sph(.08,'#ffd2b0',0,-.5,0,aa);sph(.08,'#ffd2b0',0,-.5,0,ab);aa.rotation.z=-.16;ab.rotation.z=.16;
- ring(.17,.065,'#ffd15c',0,1.24,0,b).rotation.x=Math.PI/2;sph(.225,'#ffd2b0',0,1.46,0,b);sph(.032,'#2a0f1f',-.08,1.48,.21,b);sph(.032,'#2a0f1f',.08,1.48,.21,b);sph(.035,'#f2b48e',0,1.42,.225,b);dome(.25,'#1f8f86',0,1.52,0,b);cyl(.2,.2,.035,'#166a63',0,1.53,.17,b,12);
+ ring(.17,.065,'#ffd15c',0,1.24,0,b).rotation.x=Math.PI/2;sph(.225,'#ffd2b0',0,1.46,0,b);sph(.032,'#2a0f1f',-.08,1.48,.21,b);sph(.032,'#2a0f1f',.08,1.48,.21,b);sph(.035,'#f2b48e',0,1.42,.225,b);dome(.25,FITS[S.fit][3],0,1.52,0,b);if(!S.fit)cyl(.2,.2,.035,'#166a63',0,1.53,.17,b,12);dress(b);
  g.userData={la,lb,aa,ab,b};return g}
 function walk(g,ph,air){const u=g.userData,s=air?.8:Math.sin(ph)*.8;u.la.rotation.x=s;u.lb.rotation.x=-s;u.aa.rotation.x=air?-2.4:-s*.8;u.ab.rotation.x=air?-2.4:s*.8;u.b.position.y=air?0:Math.abs(Math.cos(ph))*.05*(ph?1:0)}
 const eye=(x,y,z,r,p,iris='#160a10',k=.5)=>{sph(r,'#ffffff',x,y,z,p);sph(r*k,iris,x,y,z+r*.72,p);if(iris!=='#160a10')sph(r*k*.5,'#160a10',x,y,z+r*1.02,p)};

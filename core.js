@@ -25,11 +25,9 @@ function closeDlg(){dlgOpen=false;$('#dlg').hidden=true}
 let cur=null,curId='';
 const keys=new Set();
 function go(id){if(cur?.stop)cur.stop();stopLoop();keys.clear();cur=null;curId=id;const st=$('#stage');st.innerHTML='';st.scrollTop=0;st.className='';st.style.setProperty('--w',W[id].bg||'#2a0f1f');st.style.setProperty('--wi',W[id].ink||'#ffeadd');
- $('#where').textContent=W[id].name;$('#bCity').hidden=id==='city';hud();cur=W[id].start(st)||{};}
-function enter(id){dlg(W[id].name,`<p>${W[id].intro}</p><ul>${W[id].rules.map(r=>`<li>${r}</li>`).join('')}</ul>`,[['Войти',()=>go(id)],['Не сейчас']])}
+ $('#where').textContent=W[id].name;wipe(id);music(id);$('#bCity').hidden=id==='city';hud();cur=W[id].start(st)||{};if(id!=='city'||!S.cut&&!S.fly&&S.begun)arrive(id);}
+function enter(id,how){dlg(W[id].name,`<p>${W[id].intro}</p><ul>${W[id].rules.map(r=>`<li>${r}</li>`).join('')}</ul>`,[['Войти',()=>how?how():go(id)],['Не сейчас']])}
 function newNight(){S.night++;save()}
-function win(id,coins,text){const first=!S.lights[id];S.lights[id]=1;S.coins+=coins;hud();sfx.win();if(id!=='city')newNight();
- dlg(first?'Огонь найден':'Получилось снова',`<p>${text}</p><p><b>Монет: +${coins}.</b> ${first?`Огней собрано: ${nLights()} из 8.`:''}</p>`,[['Вернуться в город',()=>go('city')],...(id==='city'?[]:[['Сыграть ещё',()=>go(id)]])])}
 function lose(id,text){sfx.bad();dlg('Не вышло',`<p>${text}</p>`,[['Ещё раз',()=>go(id)],['В город',()=>{newNight();go('city')}]])}
 const svg=(w,h,s,c='')=>`<svg viewBox="0 0 ${w} ${h}" ${c} aria-hidden="true">${s}</svg>`;
 const heroSvg=`<g transform="translate(30 56)"><ellipse rx="14" ry="4" fill="#0004"/><path d="M-9-34h18l5 28h-28z" fill="#ff6240"/><path d="M3-34h6l5 28H6z" fill="#d8432a"/><path d="M-7-8v7M6-8v7" stroke="#1c2b3f" stroke-width="6"/><circle cy="-42" r="9" fill="#ffd2b0"/><path d="M-10-44a10 10 0 0 1 20 0h5v3h-25z" fill="#1f8f86"/></g>`;
